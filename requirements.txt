@@ -1,0 +1,4 @@
+# requirements.txt
+
+Flask>=2.0.0   # Le framework web Flask
+gunicorn>=20.0.0 # Serveur WSGI pour exécuter l'application (utile pour Docker/prod)
