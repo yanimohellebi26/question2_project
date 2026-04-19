@@ -1,10 +1,61 @@
-# Project Plan: Question 2 - Packaging, API & Docker (Kanban View)
+# Question 2 — Packaging, API REST & Docker
 
-**Instructions:** This README acts as a simple Kanban board. Manually move tasks (the `- [ ] Task...` lines and their remarks) to "In Progress" when you start them, and to "Done" when completed. You can mark checkboxes `[x]` as you finish sub-steps within a task.
+Projet Python illustrant les bonnes pratiques de **packaging Python**, exposition via une **API FastAPI**, et conteneurisation avec **Docker**.
+
+## Fonctionnalités
+
+- Package Python installable (`ml_model_package`) avec `setup.py`
+- Régression linéaire personnalisée (`OrdinaryLeastSquaresRegression`)
+- API REST avec **FastAPI** (`app.py`)
+- Conteneurisation **Docker** complète
+
+## Structure
+
+```
+├── app.py                            # API FastAPI
+├── builder.py                        # Builder du modèle ML
+├── OrdinaryLeastSquaresRegression.py # Implémentation régression OLS
+├── setup.py                          # Configuration du package Python
+├── requirements.txt                  # Dépendances
+├── Dockerfile                        # Image Docker
+└── ml_model_package-0.1.0.tar.gz     # Package distributable
+```
+
+## Installation du package
+
+```bash
+pip install ml_model_package-0.1.0.tar.gz
+# ou
+pip install -e .
+```
+
+## Lancer l'API
+
+```bash
+pip install -r requirements.txt
+uvicorn app:app --reload
+```
+
+API disponible sur [http://localhost:8000/docs](http://localhost:8000/docs)
+
+## Avec Docker
+
+```bash
+docker build -t question2-api .
+docker run -p 8000:8000 question2-api
+```
+
+## Technologies
+
+`Python` · `FastAPI` · `Docker` · `scikit-learn` · Packaging Python
 
 ---
 
-## ✅ Done
+## Suivi des tâches (Kanban)
+
+### ✅ Done
+
+
 
 ### Phase 1: Create the Installable Python Package (Q2.1)
 
