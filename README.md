@@ -28,6 +28,7 @@ Le projet répond à un exercice de cours (« Question 2 ») : partir d'un scrip
 │   └── OrdinaryLeastSquaresRegression.py  # Régression OLS en NumPy
 ├── setup.py                       # Métadonnées et dépendances du paquet
 ├── requirements.txt               # Dépendances de l'API (Flask, Gunicorn)
+├── tests/                         # Tests pytest (OLS, pipeline, API)
 ├── Dockerfile                     # Image de l'API
 └── .dockerignore
 ```
@@ -105,6 +106,15 @@ curl "http://localhost:5000/process?problem=regression&n_samples=100&n_features=
 ```
 
 Les données sont synthétiques et régénérées à chaque appel : `model_error` mesure le modèle sur un tiers des données tenu à l'écart de l'apprentissage, et les prédictions portent sur dix nouveaux points tirés du même générateur.
+
+## Tests
+
+```bash
+pip install -r requirements.txt -e . pytest
+pytest
+```
+
+27 tests de non-régression (`tests/`) : la régression OLS retrouve les coefficients exacts sur des données sans bruit et coïncide avec `LinearRegression` de scikit-learn, les statistiques sont sérialisables en JSON, le pipeline fonctionne pour les trois problèmes, et l'API renvoie 200 sur chaque route et 400 sur des paramètres invalides.
 
 ## Montée en charge (question Q2.4)
 

@@ -1,0 +1,52 @@
+import pytest
+
+from app import app as flask_app
+
+
+@pytest.fixture
+def client():
+    flask_app.config.update(TESTING=True)
+    return flask_app.test_client()
+
+
+def test_home_and_functions(client):
+    assert client.get("/").status_code == 200
+    r = client.get("/functions")
+    assert r.status_code == 200
+    assert r.get_json() == ["generate", "learn", "predict", "statistics"]
+
+
+@pytest.mark.parametrize("url", [
+    "/process?problem=classification&n_samples=60&n_features=4",
+    "/process?problem=regression&n_samples=60&n_features=3",
+    "/process?problem=OrdinaryLeastSquaresRegression&n_samples=60&n_features=3",
+    "/classification/process",
+    "/regression/process",
+])
+def test_process_routes_return_full_json(client, url):
+    r = client.get(url)
+    assert r.status_code == 200, r.get_json()
+    body = r.get_json()
+    assert set(body) == {"input_parameters", "statistics", "model_error", "predictions_on_new_data"}
+    assert len(body["predictions_on_new_data"]) == 10
+    n_features = body["input_parameters"]["n_features"]
+    assert len(body["statistics"]["correlations"]) == n_features
+
+
+def test_same_seed_gives_same_response(client):
+    url = "/process?problem=regression&n_samples=80&n_features=3&seed=7"
+    assert client.get(url).get_json() == client.get(url).get_json()
+
+
+@pytest.mark.parametrize("query", [
+    "problem=clustering",
+    "n_samples=5",
+    "n_samples=100000",
+    "n_features=0",
+    "n_features=500",
+    "problem=classification&n_features=2",
+])
+def test_invalid_parameters_return_400(client, query):
+    r = client.get("/process?" + query)
+    assert r.status_code == 400
+    assert "error" in r.get_json()
