@@ -1,61 +1,134 @@
-# Question 2 — Packaging, API REST & Docker
+# Packaging Python, API REST Flask et Docker
 
-Projet Python illustrant les bonnes pratiques de **packaging Python**, exposition via une **API FastAPI**, et conteneurisation avec **Docker**.
+Un petit pipeline de machine learning transformé en service : un **paquet Python installable** (`ml_model_package`), exposé par une **API REST Flask** servie par **Gunicorn**, et **conteneurisé avec Docker**.
+
+Le projet répond à un exercice de cours (« Question 2 ») : partir d'un script d'apprentissage et l'amener jusqu'à un service déployable, en appliquant les bases du MLOps (paquet versionné, API, image Docker).
 
 ## Fonctionnalités
 
-- Package Python installable (`ml_model_package`) avec `setup.py`
-- Régression linéaire personnalisée (`OrdinaryLeastSquaresRegression`)
-- API REST avec **FastAPI** (`app.py`)
-- Conteneurisation **Docker** complète
+- Paquet installable `ml_model_package` (`setup.py`, disposition `src/`, distribution source `.tar.gz`).
+- Pipeline `builder` : génération d'un jeu de données synthétique (scikit-learn), statistiques descriptives, apprentissage d'un modèle linéaire, prédiction sur de nouvelles données.
+- Trois problèmes :
+
+  | `problem` | Modèle | Erreur renvoyée |
+  |---|---|---|
+  | `classification` | `LinearDiscriminantAnalysis` (scikit-learn) | exactitude (accuracy) |
+  | `regression` | `LinearRegression` (scikit-learn) | erreur quadratique moyenne (MSE) |
+  | `ordinaryleastsquaresregression` | `OrdinaryLeastSquaresRegression`, moindres carrés écrits en NumPy (`numpy.linalg.lstsq`) | MSE |
+
+- API Flask : validation des paramètres (bornes, type de problème), réponses JSON, graine aléatoire optionnelle pour des résultats reproductibles.
+- Image Docker : Python 3.12 slim, utilisateur non root, Gunicorn avec 2 workers.
 
 ## Structure
 
 ```
-├── app.py                            # API FastAPI
-├── builder.py                        # Builder du modèle ML
-├── OrdinaryLeastSquaresRegression.py # Implémentation régression OLS
-├── setup.py                          # Configuration du package Python
-├── requirements.txt                  # Dépendances
-├── Dockerfile                        # Image Docker
-└── ml_model_package-0.1.0.tar.gz     # Package distributable
+├── app.py                         # API Flask (routes, validation des paramètres)
+├── src/ml_model_package/
+│   ├── builder.py                 # Pipeline : generate, statistics, learn, predict
+│   └── OrdinaryLeastSquaresRegression.py  # Régression OLS en NumPy
+├── setup.py                       # Métadonnées et dépendances du paquet
+├── requirements.txt               # Dépendances de l'API (Flask, Gunicorn)
+├── Dockerfile                     # Image de l'API
+└── .dockerignore
 ```
 
-## Installation du package
+## Installation du paquet
 
 ```bash
-pip install ml_model_package-0.1.0.tar.gz
-# ou
-pip install -e .
+pip install .                      # installation depuis les sources
+# ou construire puis installer l'archive distribuable
+pip install build && python -m build --sdist   # produit dist/ml_model_package-0.2.0.tar.gz
+pip install dist/ml_model_package-0.2.0.tar.gz
 ```
 
-## Lancer l'API
+Utilisation directe :
+
+```python
+import ml_model_package.builder as builder
+
+X, y = builder.generate("regression", n_samples=200, n_features=5, random_state=0)
+stats = builder.statistics(X, y)
+model, mse = builder.learn("ordinaryleastsquaresregression", X, y, random_state=0)
+predictions = builder.predict(model, "ordinaryleastsquaresregression")
+```
+
+`python -m ml_model_package.builder` exécute la démonstration sur les trois problèmes.
+
+## Lancer l'API en local
 
 ```bash
 pip install -r requirements.txt
-uvicorn app:app --reload
+pip install -e .
+gunicorn --bind 127.0.0.1:5000 app:app    # ou : python app.py (serveur de développement)
 ```
 
-API disponible sur [http://localhost:8000/docs](http://localhost:8000/docs)
+L'API écoute sur [http://localhost:5000](http://localhost:5000). `python app.py` lit `HOST`, `PORT` et `FLASK_DEBUG=1` (mode debug désactivé par défaut).
 
 ## Avec Docker
 
 ```bash
-docker build -t question2-api .
-docker run -p 8000:8000 question2-api
+docker build -t ml-api .
+docker run --rm -p 5000:5000 ml-api
 ```
+
+## Routes
+
+| Méthode | Route | Rôle |
+|---|---|---|
+| GET | `/` | message d'accueil |
+| GET | `/functions` | liste des fonctions du pipeline |
+| GET | `/process` | pipeline complet ; paramètres `problem`, `n_samples`, `n_features`, `seed` |
+| GET | `/classification/process` | `/process` avec `problem=classification` |
+| GET | `/regression/process` | `/process` avec `problem=regression` |
+
+Paramètres : `n_samples` entre 10 et 10 000 (100 par défaut), `n_features` entre 1 et 100 (5 par défaut, au moins 4 pour la classification), `seed` entier optionnel. Une valeur hors bornes renvoie une erreur 400.
+
+Exemple (réponse abrégée, obtenue avec scikit-learn 1.7) :
+
+```bash
+curl "http://localhost:5000/process?problem=regression&n_samples=100&n_features=3&seed=42"
+```
+
+```json
+{
+  "input_parameters": {"n_features": 3, "n_samples": 100, "problem": "regression", "seed": 42},
+  "model_error": 132.38,
+  "predictions_on_new_data": [17.76, 28.79, 159.51, -17.27, -47.76, -42.24, 4.97, 84.5, 17.02, -16.81],
+  "statistics": {
+    "correlations": {"feature_0": 0.151, "feature_1": 0.931, "feature_2": 0.085},
+    "mean_features": {"feature_0": 0.092, "feature_1": 0.075, "feature_2": -0.183},
+    "std_features": {"feature_0": 0.821, "feature_1": 1.107, "feature_2": 0.974},
+    "mean_target": 5.94,
+    "std_target": 82.55
+  }
+}
+```
+
+Les données sont synthétiques et régénérées à chaque appel : `model_error` mesure le modèle sur un tiers des données tenu à l'écart de l'apprentissage, et les prédictions portent sur dix nouveaux points tirés du même générateur.
+
+## Montée en charge (question Q2.4)
+
+L'apprentissage s'exécute dans la requête : un appel lourd bloque son worker. Trois réponses, de la plus simple à la plus robuste :
+
+1. **Plusieurs workers WSGI** : Gunicorn lance plusieurs processus (`--workers`, ici 2) ou threads, qui traitent des requêtes en parallèle.
+2. **Framework asynchrone** (FastAPI, `asyncio`, ou routes `async` de Flask) : utile quand les requêtes attendent des entrées-sorties ; n'accélère pas un calcul lié au processeur.
+3. **File de tâches** (Celery avec Redis ou RabbitMQ) : l'API enregistre la tâche et renvoie un identifiant, des workers séparés exécutent `learn` et `predict` en arrière-plan.
+
+## Limites
+
+- Pas d'authentification ni de limitation de débit : à placer derrière un reverse proxy avant toute exposition publique.
+- Les modèles ne sont pas persistés : chaque appel ré-entraîne sur de nouvelles données synthétiques.
 
 ## Technologies
 
-`Python` · `FastAPI` · `Docker` · `scikit-learn` · Packaging Python
+`Python` · `Flask` · `Gunicorn` · `Docker` · `scikit-learn` · `NumPy` · `setuptools`
 
 ---
 
-## Suivi des tâches (Kanban)
+<details>
+<summary>Journal de réalisation de l'exercice (Kanban d'origine, en anglais)</summary>
 
-### ✅ Done
-
-
+Ce suivi date de la première version (0.1.0). Depuis : import relatif corrigé dans le paquet, OLS réellement implémentée (c'était un substitut), statistiques rendues sérialisables en JSON, image passée de Python 3.9 à 3.12.
 
 ### Phase 1: Create the Installable Python Package (Q2.1)
 
@@ -163,4 +236,5 @@ docker run -p 8000:8000 question2-api
     > **2. Asynchronous Frameworks:** I've identified tools like `FastAPI`, which use Python's `asyncio`. I see they are very efficient if requests involve a lot of waiting (I/O bound), because they use `async/await` to avoid blocking during those waits. Flask also supports `async` routes. Using this approach would require modifying my `app.py` structure.
     > **3. Task Queues:** For the potentially long-running tasks from my `builder.py` (like training or complex predictions), `Celery` (with a *broker* like Redis or RabbitMQ) seems like the most robust solution. My API (`app.py`) would quickly add a task to the queue, return an ID to the client, and separate 'worker' processes would execute the real task (`builder.learn`, `builder.predict`) in the background. This would keep the API very responsive but adds complexity (broker, workers, result handling).
     > Gunicorn adds raw parallelism/concurrency, Async avoids I/O blocking, and Task Queues offload long tasks entirely. I will document these points as my answer to Q2.4.
----
+
+</details>

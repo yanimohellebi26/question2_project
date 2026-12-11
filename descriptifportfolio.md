@@ -1,44 +1,41 @@
-# ML Package — From Script to Production Service
+# ML Package — From Script to Service
 
 ## Tagline
-Pip-installable ML package exposed via Flask REST API and containerized with Docker.
+Pip-installable ML package exposed via a Flask REST API and containerized with Docker.
 
 ## Description
-Demonstrates the full lifecycle of turning a Python ML prototype into a production-ready service: a pip-installable package containing an OLS regression model, exposed through a Flask REST API with input validation, containerized in a multi-stage Docker image, and distributable as a `.tar.gz` archive.
+Turns a Python ML prototype into a service: a pip-installable package (synthetic data generation, descriptive statistics, linear models including an OLS regression written with NumPy), exposed through a Flask REST API with input validation, served by Gunicorn in a Docker image, and distributable as a `.tar.gz` archive.
 
 ## Motivation
-Showcasing software engineering best practices for ML — packaging, API design, containerization, and distribution — not just model accuracy.
+Showcasing software engineering practices for ML — packaging, API design, containerization, and distribution — rather than model accuracy.
 
 ## Tech Stack
 - **Language**: Python
 - **ML**: scikit-learn, NumPy
 - **API**: Flask, Gunicorn
-- **DevOps**: Docker (multi-stage build)
+- **DevOps**: Docker
 - **Packaging**: setuptools
-- **Visualization**: Matplotlib, Plotly
 
 ## Key Features
-- Custom `OrdinaryLeastSquaresRegression` class in a pip-installable package
-- REST API with `/process` endpoint for training, prediction, and statistics
-- Input validation with typed query parameters and error handling
-- Multi-stage Dockerfile for lean production image
-- Distributable as `.tar.gz` archive
+- `OrdinaryLeastSquaresRegression` class (NumPy least squares) in a pip-installable package
+- REST API with a `/process` endpoint for statistics, training and prediction
+- Input validation (bounded, typed query parameters) and JSON error responses
+- Docker image on `python:3.12-slim`, non-root user, Gunicorn workers
+- Distributable as a `.tar.gz` source archive
 
 ## Skills Demonstrated
 - Python packaging (setuptools, pip)
 - REST API design and implementation
-- Docker containerization (multi-stage builds)
-- ML model deployment best practices
-- Production Python (Gunicorn, input validation)
+- Docker containerization
 
 ## Category
 `AI/ML` · `DevOps` · `API Design` · `Python`
 
 ## Status
-Complete
+Complete (v0.2.0)
 
 ## Complexity
-⭐⭐⭐ Intermediate
+⭐⭐ Intermediate
 
 ## Links
 - GitHub: https://github.com/yanimohellebi26/question2_project

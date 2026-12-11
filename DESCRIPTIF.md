@@ -2,20 +2,20 @@
 
 ## Description
 
-A complete walkthrough of modern Python project packaging: a custom ordinary least squares regression implementation distributed as a pip-installable package, exposed through a documented REST API, and containerised with Docker for reproducible deployment.
+A walkthrough of Python project packaging: a small ML pipeline (synthetic data, descriptive statistics, linear models, including an ordinary least squares regression written with NumPy) distributed as a pip-installable package, exposed through a Flask REST API served by Gunicorn, and containerised with Docker.
 
 ## What it brings
 
-Writing working Python code is only half the job — packaging it so others can install it, wrapping it in a stable API, and containerising it for deployment is what turns a script into a product. This project shows the full cycle from prototype to distributable, documented, containerised service.
+Writing working Python code is only half the job — packaging it so others can install it, wrapping it in a stable API, and containerising it for deployment is what turns a script into a service. This project covers that cycle, from prototype to installable, documented, containerised API.
 
 ## How it works
 
-The `OrdinaryLeastSquaresRegression` class is encapsulated in a pip package with a `setup.py` configuration. A FastAPI application exposes prediction endpoints and is fully documented through Swagger UI at `/docs`. A multi-stage Dockerfile produces a lean, production-ready image. The package is also distributed as a `.tar.gz` archive for direct installation without PyPI.
+The `ml_model_package` package (`setup.py`, `src/` layout) contains the `builder` pipeline and the `OrdinaryLeastSquaresRegression` class. A Flask application validates query parameters and exposes the pipeline on `/process`, `/classification/process` and `/regression/process`. The Dockerfile installs the package into a `python:3.12-slim` image and runs the API with Gunicorn as a non-root user. The package can also be built as a `.tar.gz` source distribution.
 
 ## Status
 
-✅ Complete — package built, API running, Docker image verified.
+Version 0.2.0 — package and API verified locally (HTTP calls on every route).
 
 ## Tech Stack
 
-`Python` · `FastAPI` · `Docker` · `scikit-learn` · `Pydantic` · pip Packaging
+`Python` · `Flask` · `Gunicorn` · `Docker` · `scikit-learn` · `NumPy` · setuptools

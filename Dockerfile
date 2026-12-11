@@ -1,46 +1,33 @@
-# Dockerfile
+# Dockerfile — Flask API serving ml_model_package through Gunicorn
 
-# --- Base Stage ---
-# Use an official Python runtime as a parent image
-# Using a specific version like 3.9 is good practice. Slim reduces image size.
-FROM python:3.9-slim
+# Slim official Python image (security-supported version)
+FROM python:3.12-slim
 
-# Set environment variables
-# Ensures Python output is sent straight to the terminal without buffering
-ENV PYTHONUNBUFFERED=1
+# Unbuffered output (logs go straight to `docker logs`), no .pyc files
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
 
-# Set the working directory in the container
 WORKDIR /app
 
-# --- Install Dependencies ---
-# Upgrade pip first
-RUN pip install --upgrade pip
-
-# Copy the API requirements file first
+# --- Install API dependencies (Flask, Gunicorn) first to benefit from layer caching ---
 COPY requirements.txt .
+RUN pip install -r requirements.txt
 
-# Install API dependencies (Flask, gunicorn, etc.) specified in requirements.txt
-# Using --no-cache-dir reduces layer size
-RUN pip install --no-cache-dir -r requirements.txt
-
-# Copy your local package source code and setup file
-# Copies the entire 'src' directory into the container's '/app/src'
-COPY ./src ./src
+# --- Install the local package (numpy, scikit-learn come from setup.py install_requires) ---
 COPY setup.py .
+COPY ./src ./src
+RUN pip install .
 
-# Install  package ('ml_model_package') and its dependencies
-# (numpy, scikit-learn, etc.) defined in setup.py install_requires
-# The '.' tells pip to look for setup.py in the current WORKDIR (/app)
-RUN pip install --no-cache-dir .
-
-# --- Copy Application Code ---
-# Copy the Flask application script into the working directory
+# --- Copy the Flask application ---
 COPY app.py .
 
-# --- Runtime Configuration ---
-# Expose the port the app runs on (Gunicorn will bind to this port)
+# Run as an unprivileged user
+RUN useradd --create-home --uid 1000 appuser
+USER appuser
+
 EXPOSE 5000
 
-# Define the command to run the application using Gunicorn
-# 'app:app' means: in the file 'app.py', find the Flask instance named 'app'
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "app:app"]
+# Gunicorn with 2 worker processes: 'app:app' = Flask instance `app` in app.py
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "2", "app:app"]
