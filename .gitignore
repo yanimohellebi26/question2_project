@@ -17,6 +17,9 @@ env/
 .coverage
 htmlcov/
 
+# Brouillons locaux de fiche portfolio (non publiés)
+/fiches-proposees/
+
 # Secrets
 .env
 .env.*
