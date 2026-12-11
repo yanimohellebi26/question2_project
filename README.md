@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/yanimohellebi26/question2_project/actions/workflows/ci.yml/badge.svg)](https://github.com/yanimohellebi26/question2_project/actions/workflows/ci.yml)
 ![Python 3.10–3.13](https://img.shields.io/badge/python-3.10%E2%80%933.13-blue)
+[![Licence MIT](https://img.shields.io/badge/licence-MIT-green)](LICENSE)
 
 Un petit pipeline de machine learning transformé en service : un **paquet Python installable** (`ml_model_package`), exposé par une **API REST Flask** servie par **Gunicorn**, et **conteneurisé avec Docker**.
 
@@ -140,6 +141,10 @@ L'apprentissage s'exécute dans la requête : un appel lourd bloque son worker. 
 ## Technologies
 
 `Python` · `Flask` · `Gunicorn` · `Docker` · `scikit-learn` · `NumPy` · `setuptools`
+
+## Licence
+
+MIT, voir [LICENSE](LICENSE).
 
 ---
 
