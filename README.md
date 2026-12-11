@@ -7,6 +7,8 @@ Un petit pipeline de machine learning transformé en service : un **paquet Pytho
 
 Le projet répond à un exercice de cours (« Question 2 ») : partir d'un script d'apprentissage et l'amener jusqu'à un service déployable, en appliquant les bases du MLOps (paquet versionné, API, image Docker).
 
+![Architecture : un client appelle Gunicorn et Flask dans un conteneur Docker, qui exécutent le pipeline generate, statistics, learn, predict du paquet ml_model_package](docs/architecture.png)
+
 ## Fonctionnalités
 
 - Paquet installable `ml_model_package` (`setup.py`, disposition `src/`, distribution source `.tar.gz`).
@@ -32,6 +34,7 @@ Le projet répond à un exercice de cours (« Question 2 ») : partir d'un scrip
 ├── setup.py                       # Métadonnées et dépendances du paquet
 ├── requirements.txt               # Dépendances de l'API (Flask, Gunicorn)
 ├── tests/                         # Tests pytest (OLS, pipeline, API)
+├── docs/                          # Schéma d'architecture et son script (Pillow)
 ├── Dockerfile                     # Image de l'API
 └── .dockerignore
 ```
