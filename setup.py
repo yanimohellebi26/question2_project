@@ -32,15 +32,16 @@ setup(
     ],
 
     # === Python Version Requirement ==
-    python_requires='>=3.9',
+    # (versions tested by the CI workflow: 3.10, 3.12, 3.13)
+    python_requires='>=3.10',
 
 
     classifiers=[
         "Programming Language :: Python :: 3",
-        "Programming Language :: Python :: 3.9",
         "Programming Language :: Python :: 3.10",
         "Programming Language :: Python :: 3.11",
         "Programming Language :: Python :: 3.12",
+        "Programming Language :: Python :: 3.13",
         "Operating System :: OS Independent",
         "Intended Audience :: Developers",
         "Topic :: Scientific/Engineering :: Artificial Intelligence",

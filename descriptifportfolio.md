@@ -13,7 +13,8 @@ Showcasing software engineering practices for ML — packaging, API design, cont
 - **Language**: Python
 - **ML**: scikit-learn, NumPy
 - **API**: Flask, Gunicorn
-- **DevOps**: Docker
+- **DevOps**: Docker, GitHub Actions
+- **Testing**: pytest, ruff
 - **Packaging**: setuptools
 
 ## Key Features
@@ -27,6 +28,7 @@ Showcasing software engineering practices for ML — packaging, API design, cont
 - Python packaging (setuptools, pip)
 - REST API design and implementation
 - Docker containerization
+- Testing and CI for an ML service (pytest, GitHub Actions with a Docker smoke test)
 
 ## Category
 `AI/ML` · `DevOps` · `API Design` · `Python`

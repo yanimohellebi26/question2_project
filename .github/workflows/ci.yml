@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main, portfolio-upgrade]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ruff
+      - run: ruff check .
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install the package, the API dependencies and pytest
+        run: pip install -r requirements.txt . pytest
+      - run: pytest
+      - name: Build the source distribution
+        run: |
+          pip install build
+          python -m build --sdist
+          ls -l dist/
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image
+        run: docker build -t ml-api .
+      - name: Start the container
+        run: docker run -d --rm -p 5000:5000 --name ml-api ml-api
+      - name: Call the API end to end
+        run: |
+          for i in $(seq 1 30); do curl -fsS http://localhost:5000/ && break; sleep 1; done
+          echo
+          curl -fsS http://localhost:5000/functions
+          curl -fsS "http://localhost:5000/process?problem=regression&n_samples=50&n_features=3&seed=0" | python3 -m json.tool
+          curl -fsS "http://localhost:5000/process?problem=ordinaryleastsquaresregression&seed=0" > /dev/null
+          curl -fsS http://localhost:5000/classification/process > /dev/null
+          test "$(curl -s -o /dev/null -w '%{http_code}' 'http://localhost:5000/process?n_samples=5')" = 400
+      - name: Container logs
+        if: always()
+        run: docker logs ml-api || true
+      - name: Stop the container
+        if: always()
+        run: docker stop ml-api || true

@@ -1,5 +1,8 @@
 # Packaging Python, API REST Flask et Docker
 
+[![CI](https://github.com/yanimohellebi26/question2_project/actions/workflows/ci.yml/badge.svg)](https://github.com/yanimohellebi26/question2_project/actions/workflows/ci.yml)
+![Python 3.10–3.13](https://img.shields.io/badge/python-3.10%E2%80%933.13-blue)
+
 Un petit pipeline de machine learning transformé en service : un **paquet Python installable** (`ml_model_package`), exposé par une **API REST Flask** servie par **Gunicorn**, et **conteneurisé avec Docker**.
 
 Le projet répond à un exercice de cours (« Question 2 ») : partir d'un script d'apprentissage et l'amener jusqu'à un service déployable, en appliquant les bases du MLOps (paquet versionné, API, image Docker).
@@ -115,6 +118,8 @@ pytest
 ```
 
 27 tests de non-régression (`tests/`) : la régression OLS retrouve les coefficients exacts sur des données sans bruit et coïncide avec `LinearRegression` de scikit-learn, les statistiques sont sérialisables en JSON, le pipeline fonctionne pour les trois problèmes, et l'API renvoie 200 sur chaque route et 400 sur des paramètres invalides.
+
+L'intégration continue (`.github/workflows/ci.yml`) lance `ruff check`, les tests sous Python 3.10, 3.12 et 3.13, construit l'archive source, puis construit l'image Docker, démarre le conteneur et appelle l'API.
 
 ## Montée en charge (question Q2.4)
 
