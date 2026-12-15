@@ -1,5 +1,3 @@
-#!/usr/bin/env python
-# coding: utf-8
 """
 Small ML pipeline: generate a synthetic dataset, describe it, fit a linear
 model and predict on fresh data.
@@ -30,7 +28,7 @@ REGRESSION_PROBLEMS = ("regression", "ordinaryleastsquaresregression")
 
 def _check_problem(problem):
     if problem not in PROBLEMS:
-        raise ValueError("Unknown problem {!r}, expected one of {}".format(problem, PROBLEMS))
+        raise ValueError(f"Unknown problem {problem!r}, expected one of {PROBLEMS}")
 
 
 def generate(problem, n_samples, n_features, random_state=None):
@@ -117,10 +115,10 @@ def features_statistics(X):
     """
     Stats for the features
     """
-    mean_features = {"feature_{}".format(k): float(np.mean(X[:, k])) for k in range(X.shape[1])}
+    mean_features = {f"feature_{k}": float(np.mean(X[:, k])) for k in range(X.shape[1])}
     logger.info("Mean values of the features:\n%s", json.dumps(mean_features, indent=4))
 
-    std_features = {"feature_{}".format(k): float(np.std(X[:, k])) for k in range(X.shape[1])}
+    std_features = {f"feature_{k}": float(np.std(X[:, k])) for k in range(X.shape[1])}
     logger.info("Std values of the features:\n%s", json.dumps(std_features, indent=4))
 
     return mean_features, std_features
@@ -130,7 +128,7 @@ def correlation(X, y):
     """
     Pearson correlation coefficient between each feature and the target
     """
-    corr_coefs = {"feature_{}".format(k): float(np.corrcoef(X[:, k], y)[0, 1])
+    corr_coefs = {f"feature_{k}": float(np.corrcoef(X[:, k], y)[0, 1])
                   for k in range(X.shape[1])}
     log_correlations(X, y)
     return corr_coefs
@@ -169,4 +167,4 @@ if __name__ == "__main__":
         stats = statistics(X, y)
         model, error = learn(problem, X, y, random_state=0)
         predictions = predict(model, problem, random_state=1)
-        print("{}: error={:.4f}, predictions={}".format(problem, error, np.round(predictions, 2)))
+        print(f"{problem}: error={error:.4f}, predictions={np.round(predictions, 2)}")

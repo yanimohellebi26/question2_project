@@ -4,7 +4,7 @@ import os
 
 from flask import Flask, jsonify, request
 
-import ml_model_package.builder as builder
+from ml_model_package import builder
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 logger = logging.getLogger(__name__)
@@ -107,4 +107,4 @@ def process_regression():
 if __name__ == '__main__':
     # Debug mode is opt-in: the Werkzeug debugger must never be exposed on 0.0.0.0
     debug = os.environ.get("FLASK_DEBUG", "0") == "1"
-    app.run(debug=debug, host=os.environ.get("HOST", "127.0.0.1"), port=int(os.environ.get("PORT", 5000)))
+    app.run(debug=debug, host=os.environ.get("HOST", "127.0.0.1"), port=int(os.environ.get("PORT", "5000")))

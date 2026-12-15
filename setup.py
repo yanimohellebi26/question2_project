@@ -1,6 +1,7 @@
 # setup.py
 
-from setuptools import setup, find_packages
+from setuptools import find_packages, setup
+
 setup(
     # === Package Metadata ===
     name="ml_model_package",  
@@ -32,7 +33,7 @@ setup(
     ],
 
     # === Python Version Requirement ==
-    # (versions tested by the CI workflow: 3.10, 3.12, 3.13)
+    # (versions tested by the CI workflow: 3.10, 3.11, 3.12, 3.13)
     python_requires='>=3.10',
 
 
