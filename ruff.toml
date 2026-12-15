@@ -1,0 +1,7 @@
+# Ruff's default rule set, with the version pinned in .github/workflows/ci.yml
+# so that a new release cannot turn the CI red without a code change.
+
+[lint.per-file-ignores]
+# The exercise imposes this module name, and it is the package's public import path
+# (ml_model_package.OrdinaryLeastSquaresRegression): renaming it would break users.
+"src/ml_model_package/OrdinaryLeastSquaresRegression.py" = ["N999"]

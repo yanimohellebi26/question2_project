@@ -2,7 +2,9 @@ import numpy as np
 import pytest
 from sklearn.linear_model import LinearRegression
 
-from ml_model_package.OrdinaryLeastSquaresRegression import OrdinaryLeastSquaresRegression
+from ml_model_package.OrdinaryLeastSquaresRegression import (
+    OrdinaryLeastSquaresRegression,
+)
 
 
 def test_ols_recovers_exact_coefficients_without_noise():

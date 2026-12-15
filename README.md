@@ -52,7 +52,7 @@ pip install dist/ml_model_package-0.2.0.tar.gz
 Utilisation directe :
 
 ```python
-import ml_model_package.builder as builder
+from ml_model_package import builder
 
 X, y = builder.generate("regression", n_samples=200, n_features=5, random_state=0)
 stats = builder.statistics(X, y)
@@ -123,7 +123,7 @@ pytest
 
 27 tests de non-régression (`tests/`) : la régression OLS retrouve les coefficients exacts sur des données sans bruit et coïncide avec `LinearRegression` de scikit-learn, les statistiques sont sérialisables en JSON, le pipeline fonctionne pour les trois problèmes, et l'API renvoie 200 sur chaque route et 400 sur des paramètres invalides.
 
-L'intégration continue (`.github/workflows/ci.yml`) lance `ruff check`, les tests sous Python 3.10, 3.12 et 3.13, construit l'archive source, puis construit l'image Docker, démarre le conteneur et appelle l'API.
+L'intégration continue (`.github/workflows/ci.yml`) lance `ruff check` (version figée), les tests sous Python 3.10, 3.11, 3.12 et 3.13, construit l'archive source, puis construit l'image Docker, démarre le conteneur et appelle l'API.
 
 ## Montée en charge (question Q2.4)
 

@@ -3,7 +3,7 @@ import json
 import numpy as np
 import pytest
 
-import ml_model_package.builder as builder
+from ml_model_package import builder
 
 
 @pytest.mark.parametrize("problem", builder.PROBLEMS)
