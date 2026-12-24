@@ -1,6 +1,8 @@
 # Packaging Python, API REST Flask et Docker
 
 [![CI](https://github.com/yanimohellebi26/question2_project/actions/workflows/ci.yml/badge.svg)](https://github.com/yanimohellebi26/question2_project/actions/workflows/ci.yml)
+> **In English.** A small machine learning pipeline turned into a service: a pip-installable Python package, a Flask API and a Docker image. One command starts it: `docker build -t ml-api . && docker run -p 5000:5000 ml-api`. 27 tests run on Python 3.10 to 3.13, and the CI builds the image, starts it and calls the API. The data are synthetic and each call trains a new model, so this shows packaging and deployment, not modelling.
+
 ![Python 3.10–3.13](https://img.shields.io/badge/python-3.10%E2%80%933.13-blue)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-green)](LICENSE)
 
