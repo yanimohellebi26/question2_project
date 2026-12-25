@@ -91,7 +91,7 @@ docker run --rm -p 5000:5000 ml-api
 | GET | `/classification/process` | `/process` avec `problem=classification` |
 | GET | `/regression/process` | `/process` avec `problem=regression` |
 
-Paramètres : `n_samples` entre 10 et 10 000 (100 par défaut), `n_features` entre 1 et 100 (5 par défaut, au moins 4 pour la classification), `seed` entier optionnel. Une valeur hors bornes renvoie une erreur 400.
+Paramètres : `n_samples` entre 10 et 10 000 (100 par défaut), `n_features` entre 1 et 100 (5 par défaut, au moins 4 pour la classification), `seed` entier optionnel entre 0 et 4 294 967 294. Une valeur hors bornes renvoie une erreur 400.
 
 Exemple (réponse abrégée, obtenue avec scikit-learn 1.7) :
 

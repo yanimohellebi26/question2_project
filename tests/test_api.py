@@ -50,3 +50,17 @@ def test_invalid_parameters_return_400(client, query):
     r = client.get("/process?" + query)
     assert r.status_code == 400
     assert "error" in r.get_json()
+
+
+@pytest.mark.parametrize("seed", ["-1", "4294967295", "4294967296"])
+def test_out_of_range_seed_returns_400(client, seed):
+    r = client.get(f"/process?seed={seed}")
+    assert r.status_code == 400
+    assert "seed" in r.get_json()["error"]
+
+
+@pytest.mark.parametrize("seed", [0, 2**32 - 2])
+def test_seed_bounds_are_accepted(client, seed):
+    r = client.get(f"/process?seed={seed}")
+    assert r.status_code == 200
+    assert r.get_json()["input_parameters"]["seed"] == seed
