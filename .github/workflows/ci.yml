@@ -58,6 +58,8 @@ jobs:
           curl -fsS "http://localhost:5000/process?problem=ordinaryleastsquaresregression&seed=0" > /dev/null
           curl -fsS http://localhost:5000/classification/process > /dev/null
           test "$(curl -s -o /dev/null -w '%{http_code}' 'http://localhost:5000/process?n_samples=5')" = 400
+          test "$(curl -s -o /dev/null -w '%{http_code}' 'http://localhost:5000/process?seed=-1')" = 400
+          test "$(curl -s -o /dev/null -w '%{http_code}' 'http://localhost:5000/process?n_samples=abc')" = 400
       - name: Container logs
         if: always()
         run: docker logs ml-api || true

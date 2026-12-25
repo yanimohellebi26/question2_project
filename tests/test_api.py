@@ -64,3 +64,11 @@ def test_seed_bounds_are_accepted(client, seed):
     r = client.get(f"/process?seed={seed}")
     assert r.status_code == 200
     assert r.get_json()["input_parameters"]["seed"] == seed
+
+
+@pytest.mark.parametrize("name", ["n_samples", "n_features", "seed"])
+@pytest.mark.parametrize("value", ["abc", "1.5", "", "1_0", "9" * 5000], ids=lambda v: v[:5] or "empty")
+def test_malformed_integer_returns_400_and_names_the_parameter(client, name, value):
+    r = client.get("/process", query_string={name: value})
+    assert r.status_code == 400
+    assert name in r.get_json()["error"]
