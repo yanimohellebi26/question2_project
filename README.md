@@ -1,7 +1,7 @@
 # Packaging Python, API REST Flask et Docker
 
 [![CI](https://github.com/yanimohellebi26/question2_project/actions/workflows/ci.yml/badge.svg)](https://github.com/yanimohellebi26/question2_project/actions/workflows/ci.yml)
-> **In English.** A small machine learning pipeline turned into a service: a pip-installable Python package, a Flask API and a Docker image. One command starts it: `docker build -t ml-api . && docker run -p 5000:5000 ml-api`. 27 tests run on Python 3.10 to 3.13, and the CI builds the image, starts it and calls the API. The data are synthetic and each call trains a new model, so this shows packaging and deployment, not modelling.
+> **In English.** A small machine learning pipeline turned into a service: a pip-installable Python package, a Flask API and a Docker image. One command starts it: `docker build -t ml-api . && docker run -p 5000:5000 ml-api`. 47 tests run on Python 3.10 to 3.13, and the CI builds the image, starts it and calls the API. The data are synthetic and each call trains a new model, so this shows packaging and deployment, not modelling.
 
 ![Python 3.10–3.13](https://img.shields.io/badge/python-3.10%E2%80%933.13-blue)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-green)](LICENSE)
@@ -91,7 +91,7 @@ docker run --rm -p 5000:5000 ml-api
 | GET | `/classification/process` | `/process` avec `problem=classification` |
 | GET | `/regression/process` | `/process` avec `problem=regression` |
 
-Paramètres : `n_samples` entre 10 et 10 000 (100 par défaut), `n_features` entre 1 et 100 (5 par défaut, au moins 4 pour la classification), `seed` entier optionnel. Une valeur hors bornes renvoie une erreur 400.
+Paramètres : `n_samples` entre 10 et 10 000 (100 par défaut), `n_features` entre 1 et 100 (5 par défaut, au moins 4 pour la classification), `seed` entier optionnel entre 0 et 4 294 967 294. Une valeur hors bornes ou mal formée (`n_samples=abc`, `seed=1.5`) renvoie une erreur 400 qui nomme le paramètre.
 
 Exemple (réponse abrégée, obtenue avec scikit-learn 1.7) :
 
@@ -123,7 +123,7 @@ pip install -r requirements.txt -e . pytest
 pytest
 ```
 
-27 tests de non-régression (`tests/`) : la régression OLS retrouve les coefficients exacts sur des données sans bruit et coïncide avec `LinearRegression` de scikit-learn, les statistiques sont sérialisables en JSON, le pipeline fonctionne pour les trois problèmes, et l'API renvoie 200 sur chaque route et 400 sur des paramètres invalides.
+47 tests de non-régression (`tests/`) : la régression OLS retrouve les coefficients exacts sur des données sans bruit et coïncide avec `LinearRegression` de scikit-learn, les statistiques sont sérialisables en JSON, le pipeline fonctionne pour les trois problèmes, et l'API renvoie 200 sur chaque route et 400 sur des paramètres invalides.
 
 L'intégration continue (`.github/workflows/ci.yml`) lance `ruff check` (version figée), les tests sous Python 3.10, 3.11, 3.12 et 3.13, construit l'archive source, puis construit l'image Docker, démarre le conteneur et appelle l'API.
 

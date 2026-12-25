@@ -1,6 +1,7 @@
 """Flask REST API exposing the ``ml_model_package`` pipeline."""
 import logging
 import os
+import re
 
 from flask import Flask, jsonify, request
 
@@ -21,22 +22,42 @@ MIN_SAMPLES, MAX_SAMPLES = 10, 10_000
 MAX_FEATURES = 100
 # make_classification needs n_informative (2) + n_redundant (2) <= n_features
 MIN_FEATURES = {"classification": 4}
+# NumPy seeds stop at 2**32 - 1, and predict() uses seed + 1
+MAX_SEED = 2**32 - 2
+
+
+def _int_arg(name, default):
+    """Return the query parameter as an int, or ``default`` if absent. Raises ValueError if malformed.
+
+    ``request.args.get(..., type=int)`` would silently fall back to the default instead.
+    """
+    raw = request.args.get(name)
+    if raw is None:
+        return default
+    # At most 18 digits: far beyond every bound, and int() is never given a huge string
+    if not re.fullmatch(r"-?[0-9]{1,18}", raw):
+        raise ValueError(f"{name} must be an integer of at most 18 digits")
+    return int(raw)
 
 
 def _parse_params(problem):
     """Read and validate query parameters. Returns (params, None) or (None, error response)."""
-    n_samples = request.args.get('n_samples', default=100, type=int)
-    n_features = request.args.get('n_features', default=5, type=int)
-    seed = request.args.get('seed', default=None, type=int)
-
     if problem not in VALID_PROBLEMS:
         return None, (jsonify({"error": f"Invalid problem type. Choose from: {VALID_PROBLEMS}"}), 400)
+    try:
+        n_samples = _int_arg('n_samples', 100)
+        n_features = _int_arg('n_features', 5)
+        seed = _int_arg('seed', None)
+    except ValueError as exc:
+        return None, (jsonify({"error": str(exc)}), 400)
     if not MIN_SAMPLES <= n_samples <= MAX_SAMPLES:
         return None, (jsonify({"error": f"n_samples must be between {MIN_SAMPLES} and {MAX_SAMPLES}"}), 400)
     min_features = MIN_FEATURES.get(problem, 1)
     if not min_features <= n_features <= MAX_FEATURES:
         return None, (jsonify({"error": f"n_features must be between {min_features} and {MAX_FEATURES} "
                                         f"for problem '{problem}'"}), 400)
+    if seed is not None and not 0 <= seed <= MAX_SEED:
+        return None, (jsonify({"error": f"seed must be between 0 and {MAX_SEED}"}), 400)
     return {"problem": problem, "n_samples": n_samples, "n_features": n_features, "seed": seed}, None
 
 

@@ -14,7 +14,7 @@ The `ml_model_package` package (`setup.py`, `src/` layout) contains the `builder
 
 ## Status
 
-Version 0.2.0 — package and API verified locally (HTTP calls on every route, 27 pytest tests). A GitHub Actions workflow runs ruff, the tests on Python 3.10–3.13, then builds the Docker image and calls the API inside the container.
+Version 0.2.0 — package and API verified locally (HTTP calls on every route, 47 pytest tests). A GitHub Actions workflow runs ruff, the tests on Python 3.10–3.13, then builds the Docker image and calls the API inside the container.
 
 ## Tech Stack
 
